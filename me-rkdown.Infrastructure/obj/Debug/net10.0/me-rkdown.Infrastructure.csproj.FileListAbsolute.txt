@@ -1,0 +1,17 @@
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\bin\Debug\net10.0\me-rkdown.Infrastructure.deps.json
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\bin\Debug\net10.0\me-rkdown.Infrastructure.dll
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\bin\Debug\net10.0\me-rkdown.Infrastructure.pdb
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\bin\Debug\net10.0\me-rkdown.Application.dll
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\bin\Debug\net10.0\me-rkdown.Domain.dll
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\bin\Debug\net10.0\me-rkdown.Domain.pdb
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\bin\Debug\net10.0\me-rkdown.Application.pdb
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\me-rkdown.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\me-rkdown.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\me-rkdown.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\me-rkdown.Infrastructure.AssemblyInfo.cs
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\me-rkdown.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\me-rkdow.438F76A5.Up2Date
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\me-rkdown.Infrastructure.dll
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\refint\me-rkdown.Infrastructure.dll
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\me-rkdown.Infrastructure.pdb
+C:\Users\eneso\source\me-rkdown\me-rkdown.Infrastructure\obj\Debug\net10.0\ref\me-rkdown.Infrastructure.dll

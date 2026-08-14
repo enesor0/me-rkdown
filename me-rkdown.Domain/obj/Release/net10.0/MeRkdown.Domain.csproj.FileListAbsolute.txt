@@ -1,0 +1,11 @@
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\bin\Release\net10.0\MeRkdown.Domain.deps.json
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\bin\Release\net10.0\MeRkdown.Domain.dll
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\bin\Release\net10.0\MeRkdown.Domain.pdb
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\obj\Release\net10.0\MeRkdown.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\obj\Release\net10.0\MeRkdown.Domain.AssemblyInfoInputs.cache
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\obj\Release\net10.0\MeRkdown.Domain.AssemblyInfo.cs
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\obj\Release\net10.0\MeRkdown.Domain.csproj.CoreCompileInputs.cache
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\obj\Release\net10.0\MeRkdown.Domain.dll
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\obj\Release\net10.0\refint\MeRkdown.Domain.dll
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\obj\Release\net10.0\MeRkdown.Domain.pdb
+C:\Users\eneso\source\me-rkdown\MeRkdown.Domain\obj\Release\net10.0\ref\MeRkdown.Domain.dll

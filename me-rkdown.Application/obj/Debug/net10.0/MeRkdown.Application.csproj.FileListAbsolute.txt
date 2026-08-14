@@ -1,0 +1,15 @@
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\bin\Debug\net10.0\MeRkdown.Application.deps.json
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\bin\Debug\net10.0\MeRkdown.Application.dll
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\bin\Debug\net10.0\MeRkdown.Application.pdb
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\bin\Debug\net10.0\MeRkdown.Domain.dll
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\bin\Debug\net10.0\MeRkdown.Domain.pdb
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\MeRkdown.Application.csproj.AssemblyReference.cache
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\MeRkdown.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\MeRkdown.Application.AssemblyInfoInputs.cache
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\MeRkdown.Application.AssemblyInfo.cs
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\MeRkdown.Application.csproj.CoreCompileInputs.cache
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\MeRkdown.2C62CD80.Up2Date
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\MeRkdown.Application.dll
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\refint\MeRkdown.Application.dll
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\MeRkdown.Application.pdb
+C:\Users\eneso\source\me-rkdown\MeRkdown.Application\obj\Debug\net10.0\ref\MeRkdown.Application.dll

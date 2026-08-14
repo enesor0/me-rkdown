@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="me-rkdown.Application/me-rkdown.Application.csproj" />
+  <Project Path="me-rkdown.Desktop/me-rkdown.Desktop.csproj" />
+  <Project Path="me-rkdown.Domain/me-rkdown.Domain.csproj" />
+  <Project Path="me-rkdown.Infrastructure/me-rkdown.Infrastructure.csproj" />
+  <Project Path="me-rkdown.Web/me-rkdown.Web.csproj" />
+</Solution>

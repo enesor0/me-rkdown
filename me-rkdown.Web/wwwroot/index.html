@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="titanium-slate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>me-rkdown - Kişisel Markdown Not Defteri</title>
+  <meta name="description" content="me-rkdown - C# .NET 10 ve SQLite destekli, modern animasyonlu ve ultra optimize kişisel Markdown not alma uygulaması.">
+  
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Highlight.js for Code Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  
+  <!-- KaTeX for Math Equations -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Mermaid.js Diagrams & Mindmaps -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+  <!-- App Theme & Engine Styles -->
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <div id="app-container" class="app-layout">
+    
+    <!-- LEFT RIBBON (Activity Bar) -->
+    <aside class="ribbon-bar" aria-label="Ana Menü">
+      <div class="ribbon-top">
+        <button class="ribbon-btn active" data-sidebar-tab="files" title="Dosya Gezgini (Ctrl+Shift+E)" aria-label="Dosya Gezgini">
+          <i data-lucide="files"></i>
+        </button>
+        <button class="ribbon-btn" data-sidebar-tab="search" title="Notlarda Ara (Ctrl+Shift+F)" aria-label="Arama">
+          <i data-lucide="search"></i>
+        </button>
+        <button class="ribbon-btn" data-sidebar-tab="tags" title="Etiketler (Tags)" aria-label="Etiketler">
+          <i data-lucide="tags"></i>
+        </button>
+        <button class="ribbon-btn" data-sidebar-tab="starred" title="Yıldızlı Notlar (Favorites)" aria-label="Yıldızlı Notlar">
+          <i data-lucide="star"></i>
+        </button>
+        <button class="ribbon-btn" id="btn-graph-view" title="Bilgi Grafiği (Graph View - Ctrl+G)" aria-label="Bilgi Grafiği">
+          <i data-lucide="network"></i>
+        </button>
+        <button class="ribbon-btn" id="btn-daily-note" title="Bugünün Günlük Notu (Alt+D)" aria-label="Günlük Not">
+          <i data-lucide="calendar"></i>
+        </button>
+      </div>
+
+      <div class="ribbon-bottom">
+        <button class="ribbon-btn" id="btn-quick-switcher" title="Hızlı Not Aç (Ctrl+O)" aria-label="Hızlı Not Aç">
+          <i data-lucide="compass"></i>
+        </button>
+        <button class="ribbon-btn" id="btn-command-palette" title="Komut Paleti (Ctrl+P)" aria-label="Komut Paleti">
+          <i data-lucide="terminal"></i>
+        </button>
+        <button class="ribbon-btn" id="btn-sync-disk" title="Diskle Senkronize Et (Sync Vault)" aria-label="Diske Senkronize Et">
+          <i data-lucide="refresh-cw"></i>
+        </button>
+        <button class="ribbon-btn" id="btn-settings" title="Ayarlar" aria-label="Ayarlar">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- LEFT SIDEBAR (File Explorer, Search, Tags, Starred) -->
+    <aside class="sidebar left-sidebar" id="left-sidebar">
+      <div class="sidebar-header">
+        <div class="vault-info">
+          <i data-lucide="layers" class="vault-icon"></i>
+          <span class="vault-title" id="vault-name">me-rkdown</span>
+        </div>
+        <div class="sidebar-actions">
+          <button class="icon-btn" id="btn-new-note" title="Yeni Not (Ctrl+N / Ctrl+T)" aria-label="Yeni Not">
+            <i data-lucide="file-plus"></i>
+          </button>
+          <button class="icon-btn" id="btn-new-folder" title="Yeni Klasör (Ctrl+Shift+N)" aria-label="Yeni Klasör">
+            <i data-lucide="folder-plus"></i>
+          </button>
+          <button class="icon-btn" id="btn-collapse-sidebar" title="Kenar Çubuğunu Daralt (Ctrl+B)" aria-label="Daralt">
+            <i data-lucide="panel-left-close"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- FILE EXPLORER VIEW -->
+      <div class="sidebar-content-view active" id="view-files">
+        <div class="file-tree-container" id="file-tree">
+          <!-- Tree Nodes Rendered Dynamically -->
+        </div>
+      </div>
+
+      <!-- SEARCH VIEW -->
+      <div class="sidebar-content-view" id="view-search">
+        <div class="search-panel">
+          <div class="search-input-box">
+            <i data-lucide="search" class="search-box-icon"></i>
+            <input type="text" id="search-input" placeholder="Tüm notlarda ara (Ctrl+Shift+F)..." autocomplete="off">
+            <button class="clear-btn hidden" id="search-clear" title="Temizle">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <div class="search-options">
+            <span class="search-count" id="search-results-count">0 sonuç</span>
+          </div>
+          <div class="search-results-list" id="search-results">
+            <!-- Results Rendered Dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAGS VIEW -->
+      <div class="sidebar-content-view" id="view-tags">
+        <div class="tags-panel">
+          <div class="tags-header">
+            <span>Etiket Havuzu</span>
+            <span class="tag-badge-count" id="total-tags-count">0</span>
+          </div>
+          <div class="tags-list" id="tags-list">
+            <!-- Tags Rendered Dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- STARRED / FAVORITES VIEW -->
+      <div class="sidebar-content-view" id="view-starred">
+        <div class="starred-panel">
+          <div class="starred-header">
+            <span>Yıldızlı & Sabitlenmiş Notlar</span>
+          </div>
+          <div class="starred-list" id="starred-list">
+            <!-- Starred Notes Rendered Dynamically -->
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RESIZER: Left Sidebar -->
+    <div class="resizer" id="resizer-left"></div>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-workspace" id="main-workspace">
+      
+      <!-- TOP TAB BAR & WORKSPACE HEADER -->
+      <header class="workspace-header">
+        <div class="tabs-container" id="tabs-container">
+          <!-- Active Tabs Rendered Dynamically (Middle-click closes tab) -->
+        </div>
+
+        <div class="workspace-actions">
+          <div class="view-mode-toggle" id="view-mode-selector">
+            <button class="mode-btn active" data-mode="split" title="Bölünmüş Görünüm (Split View - Ctrl+E)">
+              <i data-lucide="columns-2"></i>
+            </button>
+            <button class="mode-btn" data-mode="edit" title="Yalnızca Düzenle (Source Mode)">
+              <i data-lucide="file-edit"></i>
+            </button>
+            <button class="mode-btn" data-mode="preview" title="Yalnızca Canlı Önizleme (Live Preview)">
+              <i data-lucide="eye"></i>
+            </button>
+            <button class="mode-btn" data-mode="reading" title="Okuma Modu (Reading Mode)">
+              <i data-lucide="book-open"></i>
+            </button>
+            <button class="mode-btn" data-mode="graph" title="Bilgi Grafiği (Graph View - Ctrl+G)">
+              <i data-lucide="network"></i>
+            </button>
+          </div>
+
+          <div class="header-separator"></div>
+
+          <button class="icon-btn" id="btn-toggle-favorite" title="Yıldızla / Favoriye Ekle" aria-label="Favori">
+            <i data-lucide="star"></i>
+          </button>
+          <button class="icon-btn" id="btn-toggle-pin" title="Başa Sabitle" aria-label="Sabitle">
+            <i data-lucide="pin"></i>
+          </button>
+          
+          <div class="dropdown-container">
+            <button class="icon-btn" id="btn-export-menu" title="Dışa Aktar (Export)" aria-label="Dışa Aktar">
+              <i data-lucide="download"></i>
+            </button>
+            <div class="dropdown-menu hidden" id="export-dropdown">
+              <button class="dropdown-item" id="export-md"><i data-lucide="file-down"></i> Markdown (.md)</button>
+              <button class="dropdown-item" id="export-html"><i data-lucide="code"></i> HTML Belgesi</button>
+              <button class="dropdown-item" id="export-print"><i data-lucide="printer"></i> Yazdır / PDF</button>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item" id="export-zip"><i data-lucide="archive"></i> Tüm Kasayı ZIP İndir</button>
+            </div>
+          </div>
+
+          <button class="icon-btn" id="btn-toggle-right-sidebar" title="Sağ Paneli Aç/Kapat (Ctrl+\)" aria-label="Sağ Panel">
+            <i data-lucide="panel-right"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- NOTE BREADCRUMB & TITLE BAR -->
+      <div class="note-meta-bar" id="note-meta-bar">
+        <div class="breadcrumb" id="note-breadcrumb">
+          <span class="crumb-folder">me-rkdown</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-title">Not Seçilmedi</span>
+        </div>
+        <div class="note-title-input-wrapper">
+          <input type="text" id="note-title-input" class="note-title-input" placeholder="Not Başlığı..." autocomplete="off">
+        </div>
+      </div>
+
+      <!-- WORKSPACE EDITOR & PREVIEW AREA -->
+      <div class="workspace-body split-mode" id="workspace-body">
+        
+        <!-- EDITOR CONTAINER -->
+        <section class="editor-pane" id="editor-pane">
+          <!-- IN-EDITOR FIND & REPLACE FLOATING BAR -->
+          <div class="editor-find-replace hidden" id="editor-find-replace">
+            <div class="find-replace-row">
+              <div class="find-input-box">
+                <i data-lucide="search" class="fr-icon"></i>
+                <input type="text" id="find-input" placeholder="Bul (Enter sonraki, Shift+Enter önceki)...">
+                <span class="match-count" id="find-match-count">0/0</span>
+              </div>
+              <button class="fr-btn" id="btn-find-prev" title="Önceki (Shift+Enter)"><i data-lucide="chevron-up"></i></button>
+              <button class="fr-btn" id="btn-find-next" title="Sonraki (Enter)"><i data-lucide="chevron-down"></i></button>
+              <button class="fr-btn" id="btn-find-case" title="Büyük/Küçük Harf Eşle (Alt+C)">Aa</button>
+              <button class="fr-btn" id="btn-find-close" title="Kapat (Esc)"><i data-lucide="x"></i></button>
+            </div>
+            <div class="find-replace-row" id="replace-row">
+              <div class="find-input-box">
+                <i data-lucide="replace" class="fr-icon"></i>
+                <input type="text" id="replace-input" placeholder="Değiştirilecek yeni metin...">
+              </div>
+              <button class="fr-action-btn" id="btn-replace-one">Değiştir</button>
+              <button class="fr-action-btn" id="btn-replace-all">Tümünü Değiştir</button>
+            </div>
+          </div>
+
+          <!-- MARKDOWN FORMATTING TOOLBAR -->
+          <div class="markdown-toolbar" id="markdown-toolbar">
+            <button class="toolbar-btn" data-tool="h1" title="Başlık 1 (# )"><strong>H1</strong></button>
+            <button class="toolbar-btn" data-tool="h2" title="Başlık 2 (## )"><strong>H2</strong></button>
+            <button class="toolbar-btn" data-tool="h3" title="Başlık 3 (### )"><strong>H3</strong></button>
+            <div class="tb-sep"></div>
+            <button class="toolbar-btn" data-tool="bold" title="Kalın (Ctrl+B)"><i data-lucide="bold"></i></button>
+            <button class="toolbar-btn" data-tool="italic" title="İtalik (Ctrl+I)"><i data-lucide="italic"></i></button>
+            <button class="toolbar-btn" data-tool="strike" title="Üstü Çizili (~~)"><i data-lucide="strikethrough"></i></button>
+            <button class="toolbar-btn" data-tool="code" title="Satır İçi Kod (`kod`)"><i data-lucide="code"></i></button>
+            <button class="toolbar-btn" data-tool="codeblock" title="Kod Bloğu (```)"><i data-lucide="file-code"></i></button>
+            <div class="tb-sep"></div>
+            <button class="toolbar-btn" data-tool="bullet-list" title="Madde İmi Listesi (* )"><i data-lucide="list"></i></button>
+            <button class="toolbar-btn" data-tool="number-list" title="Numaralı Liste (1. )"><i data-lucide="list-ordered"></i></button>
+            <button class="toolbar-btn" data-tool="task-list" title="Yapılacak Listesi (- [ ])"><i data-lucide="list-todo"></i></button>
+            <button class="toolbar-btn" data-tool="quote" title="Alıntı (> )"><i data-lucide="quote"></i></button>
+            <div class="tb-sep"></div>
+            <button class="toolbar-btn" data-tool="table" title="Tablo Ekle"><i data-lucide="table"></i></button>
+            <button class="toolbar-btn" data-tool="math" title="KaTeX Matematik Formülü ($..$)"><i data-lucide="radical"></i></button>
+            <button class="toolbar-btn" data-tool="callout" title="Callout Kutusu (> [!NOTE])"><i data-lucide="message-square-plus"></i></button>
+            <button class="toolbar-btn" data-tool="wikilink" title="Wikilink ([[Not]])"><i data-lucide="link"></i></button>
+            <button class="toolbar-btn" data-tool="hr" title="Yatay Çizgi (---)"><i data-lucide="minus"></i></button>
+          </div>
+
+          <!-- EDITOR TEXTAREA WITH LINE NUMBERS -->
+          <div class="editor-wrapper" id="editor-wrapper">
+            <div class="line-numbers" id="line-numbers">1</div>
+            <textarea id="markdown-editor" spellcheck="false" placeholder="Markdown notunuzu buraya yazmaya başlayın (veya hızlı ekleme için '/' yazın)..."></textarea>
+          </div>
+        </section>
+
+        <!-- SPLIT RESIZER DIVIDER -->
+        <div class="resizer split-resizer" id="split-resizer"></div>
+
+        <!-- PREVIEW CONTAINER -->
+        <section class="preview-pane" id="preview-pane">
+          <div class="markdown-preview" id="markdown-preview">
+            <!-- Rendered HTML Injected Here -->
+          </div>
+        </section>
+
+        <!-- INTERACTIVE KNOWLEDGE GRAPH VIEW PANE -->
+        <section class="graph-pane hidden" id="graph-pane"></section>
+
+      </div>
+
+      <!-- BOTTOM STATUS BAR -->
+      <footer class="status-bar" id="status-bar">
+        <div class="status-left">
+          <span class="status-item" id="status-db"><i data-lucide="database"></i> SQLite Aktif</span>
+          <span class="status-item" id="status-sync"><i data-lucide="check-circle"></i> Kaydedildi</span>
+          <span class="status-sep">|</span>
+          <span class="status-item" id="status-words">0 kelime</span>
+          <span class="status-item" id="status-chars">0 karakter</span>
+          <span class="status-item" id="status-reading-time">1 dk okuma</span>
+        </div>
+        <div class="status-right">
+          <span class="status-item" id="status-cursor">Satır 1, Sütun 1</span>
+          <span class="status-sep">|</span>
+          <span class="status-item" id="status-encoding">UTF-8</span>
+          <span class="status-item" id="status-format">me-rkdown GFM</span>
+        </div>
+      </footer>
+
+    </main>
+
+    <!-- RESIZER: Right Sidebar -->
+    <div class="resizer" id="resizer-right"></div>
+
+    <!-- RIGHT SIDEBAR (Outline, Metadata, Backlinks, History) -->
+    <aside class="sidebar right-sidebar" id="right-sidebar">
+      <div class="sidebar-tabs">
+        <button class="tab-header active" data-right-tab="outline">
+          <i data-lucide="list-tree"></i> İçindekiler
+        </button>
+        <button class="tab-header" data-right-tab="metadata">
+          <i data-lucide="info"></i> Bilgi
+        </button>
+        <button class="tab-header" data-right-tab="backlinks">
+          <i data-lucide="link-2"></i> Bağlantılar
+        </button>
+        <button class="tab-header" data-right-tab="history">
+          <i data-lucide="history"></i> Geçmiş
+        </button>
+      </div>
+
+      <div class="sidebar-tab-content active" id="right-tab-outline">
+        <div class="outline-container" id="outline-tree">
+          <p class="empty-hint">Bu notta henüz başlık bulunmuyor.</p>
+        </div>
+      </div>
+
+      <div class="sidebar-tab-content" id="right-tab-metadata">
+        <div class="metadata-panel">
+          <div class="meta-section">
+            <h4>İstatistikler</h4>
+            <div class="meta-grid">
+              <div class="meta-item">
+                <span class="meta-label">Kelime Sayısı</span>
+                <span class="meta-value" id="meta-words">0</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Karakter Sayısı</span>
+                <span class="meta-value" id="meta-chars">0</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Satır Sayısı</span>
+                <span class="meta-value" id="meta-lines">0</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Tahmini Okuma</span>
+                <span class="meta-value" id="meta-read-time">1 dk</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="meta-section">
+            <h4>Tarih Bilgisi</h4>
+            <div class="meta-row">
+              <span class="meta-label">Oluşturulma:</span>
+              <span class="meta-value" id="meta-created">-</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Son Güncelleme:</span>
+              <span class="meta-value" id="meta-updated">-</span>
+            </div>
+          </div>
+
+          <div class="meta-section">
+            <h4>Etiketler (#tags)</h4>
+            <div class="tags-manager">
+              <div class="tags-chips" id="note-tags-chips">
+                <!-- Tag chips -->
+              </div>
+              <div class="add-tag-input-box">
+                <input type="text" id="input-new-tag" placeholder="Etiket ekle (+ Enter)...">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-tab-content" id="right-tab-backlinks">
+        <div class="backlinks-panel" id="backlinks-container">
+          <p class="empty-hint">Bu nota yönlendiren başka bir not bulunamadı.</p>
+        </div>
+      </div>
+
+      <div class="sidebar-tab-content" id="right-tab-history">
+        <div class="history-panel">
+          <div class="history-header">
+            <h4>Sürüm Geçmişi</h4>
+            <p class="history-subtitle">Değişiklik anlık görüntüleri</p>
+          </div>
+          <div class="history-list" id="history-list">
+            <p class="empty-hint">Bu not için henüz kaydedilmiş sürüm geçmişi yok.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- MODAL: QUICK SWITCHER (Ctrl+O) -->
+  <div class="modal-overlay hidden" id="quick-switcher-modal">
+    <div class="modal-card quick-switcher-card">
+      <div class="modal-search-header">
+        <i data-lucide="compass" class="modal-search-icon"></i>
+        <input type="text" id="quick-switcher-input" placeholder="Not ara veya yeni oluşturmak için Enter'a bas..." autocomplete="off">
+        <span class="kbd-badge">ESC</span>
+      </div>
+      <div class="modal-list" id="quick-switcher-results">
+        <!-- Results -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: COMMAND PALETTE (Ctrl+P) -->
+  <div class="modal-overlay hidden" id="command-palette-modal">
+    <div class="modal-card command-palette-card">
+      <div class="modal-search-header">
+        <i data-lucide="terminal" class="modal-search-icon"></i>
+        <input type="text" id="command-palette-input" placeholder="Bir komut yazın veya seçin..." autocomplete="off">
+        <span class="kbd-badge">ESC</span>
+      </div>
+      <div class="modal-list" id="command-palette-results">
+        <!-- Commands -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS & VAULT CONFIG -->
+  <div class="modal-overlay hidden" id="settings-modal">
+    <div class="modal-card settings-card modern-settings-card">
+      
+      <!-- Settings Header -->
+      <div class="settings-header-bar">
+        <div class="settings-title-group">
+          <div class="settings-main-title"><i data-lucide="sliders"></i> Uygulama Tercihleri</div>
+          <span class="settings-badge">v1.0.0 Pro</span>
+        </div>
+        <div class="settings-header-actions">
+          <span class="kbd-badge">ESC</span>
+          <button class="modal-close-btn" id="btn-close-settings" title="Kapat (ESC)"><i data-lucide="x"></i></button>
+        </div>
+      </div>
+
+      <!-- Settings Layout Body (Sidebar + Content) -->
+      <div class="settings-layout-container">
+        
+        <!-- Left Sidebar Navigation -->
+        <nav class="settings-nav-sidebar">
+          <div class="settings-nav-section-title">Genel Tercihler</div>
+          <button class="settings-nav-item active" data-settings-tab="appearance">
+            <i data-lucide="palette"></i> Görünüm & Temalar
+          </button>
+          <button class="settings-nav-item" data-settings-tab="display">
+            <i data-lucide="monitor"></i> Pencere & Çözünürlük
+          </button>
+          <button class="settings-nav-item" data-settings-tab="editor">
+            <i data-lucide="edit-3"></i> Düzenleyici & Metin
+          </button>
+          
+          <div class="settings-nav-section-title">Sistem & Depolama</div>
+          <button class="settings-nav-item" data-settings-tab="vault">
+            <i data-lucide="database"></i> Kasa & Depolama
+          </button>
+          <button class="settings-nav-item" data-settings-tab="hotkeys">
+            <i data-lucide="keyboard"></i> Kısayollar
+          </button>
+          <button class="settings-nav-item" data-settings-tab="about">
+            <i data-lucide="info"></i> Hakkında
+          </button>
+        </nav>
+
+        <!-- Right Content Area -->
+        <div class="settings-tab-content-area">
+          
+          <!-- TAB 1: Görünüm & Temalar -->
+          <div class="settings-tab-pane active" id="settings-tab-appearance">
+            <div class="settings-pane-header">
+              <h3>🎨 Görünüm & Renk Temaları</h3>
+              <p>Göz yormayan, donanım hızlandırmalı ve modern paletler arasında anında geçiş yapın.</p>
+            </div>
+
+            <!-- Visual Theme Grid Cards -->
+            <div class="theme-cards-grid" id="theme-cards-container">
+              <div class="theme-card active" data-theme-val="titanium-slate">
+                <div class="theme-card-preview" style="background: #16181d; border-color: #0ea5e9;">
+                  <span class="theme-dot" style="background: #0ea5e9;"></span>
+                  <span class="theme-dot" style="background: #38bdf8;"></span>
+                  <span class="theme-dot" style="background: #1e222b;"></span>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-name">Titanium Slate</div>
+                  <div class="theme-card-desc">Modern Antrasit & Cyan (Varsayılan)</div>
+                </div>
+                <i data-lucide="check" class="theme-check-icon"></i>
+              </div>
+
+              <div class="theme-card" data-theme-val="emerald-forest">
+                <div class="theme-card-preview" style="background: #111815; border-color: #10b981;">
+                  <span class="theme-dot" style="background: #10b981;"></span>
+                  <span class="theme-dot" style="background: #34d399;"></span>
+                  <span class="theme-dot" style="background: #18231e;"></span>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-name">Emerald Forest</div>
+                  <div class="theme-card-desc">Zümrüt Yeşili & Koyu Orman</div>
+                </div>
+                <i data-lucide="check" class="theme-check-icon"></i>
+              </div>
+
+              <div class="theme-card" data-theme-val="midnight-sapphire">
+                <div class="theme-card-preview" style="background: #0f172a; border-color: #3b82f6;">
+                  <span class="theme-dot" style="background: #3b82f6;"></span>
+                  <span class="theme-dot" style="background: #60a5fa;"></span>
+                  <span class="theme-dot" style="background: #1e293b;"></span>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-name">Midnight Sapphire</div>
+                  <div class="theme-card-desc">Safir Mavi & Derin Gece</div>
+                </div>
+                <i data-lucide="check" class="theme-check-icon"></i>
+              </div>
+
+              <div class="theme-card" data-theme-val="oled-black">
+                <div class="theme-card-preview" style="background: #000000; border-color: #14b8a6;">
+                  <span class="theme-dot" style="background: #14b8a6;"></span>
+                  <span class="theme-dot" style="background: #2dd4bf;"></span>
+                  <span class="theme-dot" style="background: #111111;"></span>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-name">OLED Obsidian</div>
+                  <div class="theme-card-desc">Saf Siyah & Teal Vurgular</div>
+                </div>
+                <i data-lucide="check" class="theme-check-icon"></i>
+              </div>
+
+              <div class="theme-card" data-theme-val="monokai-amber">
+                <div class="theme-card-preview" style="background: #1e1e1e; border-color: #f59e0b;">
+                  <span class="theme-dot" style="background: #f59e0b;"></span>
+                  <span class="theme-dot" style="background: #fbbf24;"></span>
+                  <span class="theme-dot" style="background: #282828;"></span>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-name">Monokai Amber</div>
+                  <div class="theme-card-desc">Kömür Gri & Sıcak Altın</div>
+                </div>
+                <i data-lucide="check" class="theme-check-icon"></i>
+              </div>
+
+              <div class="theme-card" data-theme-val="nordic-light">
+                <div class="theme-card-preview" style="background: #ffffff; border-color: #0284c7;">
+                  <span class="theme-dot" style="background: #0284c7;"></span>
+                  <span class="theme-dot" style="background: #0369a1;"></span>
+                  <span class="theme-dot" style="background: #f1f5f9;"></span>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-name">Nordic Clean Light</div>
+                  <div class="theme-card-desc">Aydınlık Kağıt Beyazı & Okyanus</div>
+                </div>
+                <i data-lucide="check" class="theme-check-icon"></i>
+              </div>
+            </div>
+
+            <!-- Typography & Sizing -->
+            <div class="settings-group">
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Yazı Tipi Ailesi (Font Family)</div>
+                  <div class="setting-desc">Arayüz ve editörde kullanılacak tipografi ailesi.</div>
+                </div>
+                <select id="setting-font-family" class="setting-select">
+                  <option value="'Inter', sans-serif">Inter (Modern Sans)</option>
+                  <option value="'JetBrains Mono', monospace">JetBrains Mono (Kodlama)</option>
+                  <option value="'Fira Code', monospace">Fira Code (Ligatürlü Mono)</option>
+                  <option value="'Segoe UI', sans-serif">Segoe UI (Windows Standart)</option>
+                  <option value="'Roboto', sans-serif">Roboto (Google Clean)</option>
+                </select>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Düzenleyici Yazı Boyutu: <span id="font-size-val-badge" class="val-badge">15px</span></div>
+                  <div class="setting-desc">Düzenleme alanının ve önizlemenin ana metin boyutu.</div>
+                </div>
+                <div class="slider-control-box">
+                  <input type="range" id="setting-font-size-slider" min="12" max="24" value="15" class="setting-slider">
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Arayüz Ölçeklendirme (UI Scale)</div>
+                  <div class="setting-desc">Tüm butonların, kenar çubuklarının ve pencerelerin genel ölçeği.</div>
+                </div>
+                <select id="setting-ui-scale" class="setting-select">
+                  <option value="0.9">90% (Kompakt)</option>
+                  <option value="1.0" selected>100% (Standart)</option>
+                  <option value="1.1">110% (Genişletilmiş)</option>
+                  <option value="1.25">125% (HiDPI / Büyük)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Pencere & Çözünürlük -->
+          <div class="settings-tab-pane" id="settings-tab-display">
+            <div class="settings-pane-header">
+              <h3>🖥️ Pencere & Ekran Çözünürlüğü</h3>
+              <p>Masaüstü penceresi boyutlarını ve ekran sınırlandırmalarını yönetin.</p>
+            </div>
+
+            <div class="display-status-card">
+              <div class="display-status-icon"><i data-lucide="monitor-check"></i></div>
+              <div class="display-status-details">
+                <div class="display-status-title">Pencere Çözünürlük Sınırları</div>
+                <div class="display-status-stats">
+                  <span>Asgari Sınır: <strong>1280 × 720</strong></span> •
+                  <span>Azami Sınır: <strong>1920 × 1080</strong></span> •
+                  <span>Donanım: <strong>GPU Hızlandırmalı</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Hedef Pencere Çözünürlüğü</div>
+                  <div class="setting-desc">Masaüstü uygulamasının pencere çözünürlük profilini belirleyin.</div>
+                </div>
+                <select id="setting-resolution-select" class="setting-select">
+                  <option value="1280x720">1280 × 720 (HD - Asgari Çözünürlük)</option>
+                  <option value="1366x768">1366 × 768 (Standart Laptop)</option>
+                  <option value="1440x900" selected>1440 × 900 (Geniş Çalışma Alanı - Önerilen)</option>
+                  <option value="1600x900">1600 × 900 (HD+ Geniş Ekran)</option>
+                  <option value="1920x1080">1920 × 1080 (Full HD - Üst Sınır)</option>
+                  <option value="maximized">Pencereyi Kapla (Maks. 1080p)</option>
+                  <option value="fullscreen">Tam Ekran Modu (Fullscreen)</option>
+                </select>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Pencere Hızlı Eylemleri</div>
+                  <div class="setting-desc">Pencereyi hemen ekran ortasına konumlandırın veya sıfırlayın.</div>
+                </div>
+                <div class="setting-btn-group">
+                  <button class="btn-secondary" id="btn-center-window"><i data-lucide="crosshair"></i> Ekranı Ortala</button>
+                  <button class="btn-secondary" id="btn-reset-1440"><i data-lucide="rotate-ccw"></i> 1440×900</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Düzenleyici & Metin -->
+          <div class="settings-tab-pane" id="settings-tab-editor">
+            <div class="settings-pane-header">
+              <h3>✍️ Düzenleyici & Metin İşleme</h3>
+              <p>Markdown yazım deneyiminizi ve otomatik kaydetme mekanizmasını kişiselleştirin.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Otomatik Kaydetme Süresi: <span id="autosave-val-badge" class="val-badge">1.5 sn</span></div>
+                  <div class="setting-desc">Yazma durduktan sonra SQLite veritabanına otomatik kaydetme gecikmesi.</div>
+                </div>
+                <div class="slider-control-box">
+                  <input type="range" id="setting-autosave-slider" min="500" max="5000" step="500" value="1500" class="setting-slider">
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Satır Numaraları</div>
+                  <div class="setting-desc">Düzenleyici sol tarafında satır numaralarını göster.</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-toggle-line-numbers" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Canlı Önizleme Senkron Kaydırma</div>
+                  <div class="setting-desc">Düzenleyicide kaydırma yapıldığında önizleme panelini eş zamanlı kaydır.</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-toggle-sync-scroll" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Sekme Girinti Boyutu (Tab Size)</div>
+                  <div class="setting-desc">Tab tuşuna basıldığında eklenecek boşluk sayısı.</div>
+                </div>
+                <select id="setting-tab-size" class="setting-select">
+                  <option value="2" selected>2 Boşluk</option>
+                  <option value="4">4 Boşluk</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: Kasa & Depolama -->
+          <div class="settings-tab-pane" id="settings-tab-vault">
+            <div class="settings-pane-header">
+              <h3>💾 Kasa & Veritabanı Depolama</h3>
+              <p>Yerel SQLite veritabanı durumu ve fiziksel Markdown disk senkronizasyonu.</p>
+            </div>
+
+            <!-- Vault Stat Cards Grid -->
+            <div class="vault-stats-grid">
+              <div class="vault-stat-card">
+                <div class="vstat-icon"><i data-lucide="file-text"></i></div>
+                <div class="vstat-number" id="vstat-notes">0</div>
+                <div class="vstat-label">Toplam Not</div>
+              </div>
+              <div class="vault-stat-card">
+                <div class="vstat-icon"><i data-lucide="folder"></i></div>
+                <div class="vstat-number" id="vstat-folders">0</div>
+                <div class="vstat-label">Toplam Klasör</div>
+              </div>
+              <div class="vault-stat-card">
+                <div class="vstat-icon"><i data-lucide="type"></i></div>
+                <div class="vstat-number" id="vstat-words">0</div>
+                <div class="vstat-label">Toplam Kelime</div>
+              </div>
+              <div class="vault-stat-card">
+                <div class="vstat-icon"><i data-lucide="tag"></i></div>
+                <div class="vstat-number" id="vstat-tags">0</div>
+                <div class="vstat-label">Etiket Sayısı</div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Fiziksel Disk Senkronizasyonu</div>
+                  <div class="setting-desc">Veritabanındaki tüm notları <code>./vault</code> klasörüne <code>.md</code> dosyaları olarak yazar.</div>
+                </div>
+                <button class="btn-primary" id="btn-modal-sync-disk">
+                  <i data-lucide="hard-drive-download"></i> Hemen Diske Senkronize Et
+                </button>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-label">Disk Kasa Konumu</div>
+                  <div class="setting-desc" id="vault-path-label">./vault</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: Kısayollar -->
+          <div class="settings-tab-pane" id="settings-tab-hotkeys">
+            <div class="settings-pane-header">
+              <h3>⌨️ Klavye & Chromium Kısayolları</h3>
+              <p>Maksimum üretkenlik için tam Chromium sekme ve düzenleyici kısayolları.</p>
+            </div>
+
+            <div class="hotkeys-search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="hotkeys-search-input" placeholder="Kısayollarda ara...">
+            </div>
+
+            <div class="hotkeys-table-container">
+              <table class="hotkeys-table" id="hotkeys-table">
+                <thead>
+                  <tr>
+                    <th>İşlem</th>
+                    <th>Kısayol Tuşları</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Sekmeyi Kapat</td><td><span class="kbd-badge">Ctrl+W</span> veya <span class="kbd-badge">Orta Mouse (Scroll) Tıklaması</span></td></tr>
+                  <tr><td>Son Kapatılan Sekmeyi Geri Aç</td><td><span class="kbd-badge">Ctrl+Shift+T</span></td></tr>
+                  <tr><td>Sekmeler Arasında İleri Geçiş</td><td><span class="kbd-badge">Ctrl+Tab</span></td></tr>
+                  <tr><td>Sekmeler Arasında Geri Geçiş</td><td><span class="kbd-badge">Ctrl+Shift+Tab</span></td></tr>
+                  <tr><td>Belirli Sekmeye Doğrudan Git</td><td><span class="kbd-badge">Ctrl+1</span> .. <span class="kbd-badge">Ctrl+9</span></td></tr>
+                  <tr><td>Yeni Not Oluştur</td><td><span class="kbd-badge">Ctrl+T</span> veya <span class="kbd-badge">Ctrl+N</span></td></tr>
+                  <tr><td>Yeni Klasör Oluştur</td><td><span class="kbd-badge">Ctrl+Shift+N</span></td></tr>
+                  <tr><td>Hızlı Not Bulucu (Quick Switcher)</td><td><span class="kbd-badge">Ctrl+O</span></td></tr>
+                  <tr><td>Komut Paletini Aç</td><td><span class="kbd-badge">Ctrl+P</span></td></tr>
+                  <tr><td>Notlar Arasında Arama Yap</td><td><span class="kbd-badge">Ctrl+F</span> veya <span class="kbd-badge">Ctrl+Shift+F</span></td></tr>
+                  <tr><td>Anında Veritabanına Kaydet</td><td><span class="kbd-badge">Ctrl+S</span></td></tr>
+                  <tr><td>Sol Kenar Çubuğunu Aç/Kapat</td><td><span class="kbd-badge">Ctrl+B</span></td></tr>
+                  <tr><td>Sağ İçindekiler Çubuğunu Aç/Kapat</td><td><span class="kbd-badge">Ctrl+\</span></td></tr>
+                  <tr><td>Görünüm Modları Arasında Geçiş Yap</td><td><span class="kbd-badge">Ctrl+E</span></td></tr>
+                  <tr><td>Notu Çoğalt (Duplicate)</td><td><span class="kbd-badge">Ctrl+D</span></td></tr>
+                  <tr><td>Pencereleri & Menüleri Kapat</td><td><span class="kbd-badge">ESC</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 6: Hakkında -->
+          <div class="settings-tab-pane" id="settings-tab-about">
+            <div class="about-hero-box">
+              <div class="about-logo"><i data-lucide="feather"></i></div>
+              <div class="about-title">me-rkdown</div>
+              <div class="about-subtitle">Modern, Onion Architecture Tabanlı Kişisel Markdown Çalışma Alanı</div>
+              <div class="about-version-tag">Sürüm 1.0.0 Pro • Cross-Platform (Windows & Linux)</div>
+            </div>
+
+            <div class="about-specs-grid">
+              <div class="about-spec-item">
+                <span class="spec-label">Mimari</span>
+                <span class="spec-value">Onion Architecture (Domain, Application, Infrastructure, Presentation)</span>
+              </div>
+              <div class="about-spec-item">
+                <span class="spec-label">Backend Çerçevesi</span>
+                <span class="spec-value">C# (.NET 10) + Dapper + Microsoft.Data.Sqlite</span>
+              </div>
+              <div class="about-spec-item">
+                <span class="spec-label">Masaüstü Motoru</span>
+                <span class="spec-value">Photino.NET (~35-45 MB RAM, GPU Donanım Hızlandırma)</span>
+              </div>
+              <div class="about-spec-item">
+                <span class="spec-label">Markdown Ayrıştırıcı</span>
+                <span class="spec-value">Markdig (GFM, KaTeX Matematik, Callouts, Wikilinks)</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONTEXT MENU FOR NOTES / FOLDERS -->
+  <div class="context-menu hidden" id="context-menu">
+    <div class="context-menu-item" id="cm-rename"><i data-lucide="edit-2"></i> Yeniden Adlandır</div>
+    <div class="context-menu-item" id="cm-duplicate"><i data-lucide="copy"></i> Çoğalt (Ctrl+D)</div>
+    <div class="context-menu-item" id="cm-pin"><i data-lucide="pin"></i> Sabitle / Sabitlemeyi Kaldır</div>
+    <div class="context-menu-item" id="cm-favorite"><i data-lucide="star"></i> Yıldızla</div>
+    <div class="context-menu-item" id="cm-move"><i data-lucide="folder-input"></i> Başka Klasöre Taşı</div>
+    <div class="context-menu-item" id="cm-export"><i data-lucide="download"></i> .md Olarak İndir</div>
+    <div class="context-menu-separator"></div>
+    <div class="context-menu-item danger" id="cm-delete"><i data-lucide="trash-2"></i> Sil</div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Client JavaScript -->
+  <script src="js/api.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/slash-menu.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

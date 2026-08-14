@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "Crpl9Wj7NNI=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\eneso\\source\\me-rkdown\\me-rkdown.Application\\me-rkdown.Application.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\eneso\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.11\\microsoft.extensions.dependencyinjection.abstractions.10.0.11.nupkg.sha512"
+  ],
+  "logs": []
+}

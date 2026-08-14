@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\me-rkdown.Domain\me-rkdown.Domain.csproj" />
+    <ProjectReference Include="..\me-rkdown.Application\me-rkdown.Application.csproj" />
+    <ProjectReference Include="..\me-rkdown.Infrastructure\me-rkdown.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MeRkdown.Web</RootNamespace>
+    <AssemblyName>me-rkdown.Web</AssemblyName>
+  </PropertyGroup>
+
+</Project>

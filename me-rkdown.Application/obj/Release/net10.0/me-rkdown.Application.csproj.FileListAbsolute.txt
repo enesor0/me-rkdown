@@ -1,0 +1,15 @@
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\bin\Release\net10.0\me-rkdown.Application.deps.json
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\bin\Release\net10.0\me-rkdown.Application.dll
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\bin\Release\net10.0\me-rkdown.Application.pdb
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\bin\Release\net10.0\me-rkdown.Domain.dll
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\bin\Release\net10.0\me-rkdown.Domain.pdb
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\me-rkdown.Application.csproj.AssemblyReference.cache
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\me-rkdown.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\me-rkdown.Application.AssemblyInfoInputs.cache
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\me-rkdown.Application.AssemblyInfo.cs
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\me-rkdown.Application.csproj.CoreCompileInputs.cache
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\me-rkdow.FEC7AF3F.Up2Date
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\me-rkdown.Application.dll
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\refint\me-rkdown.Application.dll
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\me-rkdown.Application.pdb
+C:\Users\eneso\source\me-rkdown\me-rkdown.Application\obj\Release\net10.0\ref\me-rkdown.Application.dll
